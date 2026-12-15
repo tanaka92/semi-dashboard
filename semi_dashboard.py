@@ -527,6 +527,8 @@ def run_build() -> None:
     parts.append("<p class='note'>投資判断はご自身で。データ：Yahoo Finance（yfinance）、各社発表、SIA。</p></body></html>")
     SITE_DIR.mkdir(exist_ok=True)
     (SITE_DIR / "index.html").write_text("\n".join(parts), encoding="utf-8")
+    for f in (BASE / "assets").glob("*.png"):   # Alexa設定用のアイコン
+        (SITE_DIR / f.name).write_bytes(f.read_bytes())
     feed = build_alexa_feed(snap, raw, now_dt)
     (SITE_DIR / "alexa.json").write_text(json.dumps(feed, ensure_ascii=False), encoding="utf-8")
     print("Alexa用要約:", feed["mainText"])
