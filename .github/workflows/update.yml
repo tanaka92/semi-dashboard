@@ -1,0 +1,68 @@
+name: ダッシュボード更新
+
+on:
+  schedule:
+    - cron: "*/15 0-6 * * 1-5"    # 東証の時間帯（日本時間 9:00〜15:59）
+    - cron: "*/15 13-21 * * 1-5"  # 米国の時間帯（日本時間 22:00〜翌6:59、夏・冬時間とも）
+    - cron: "5 22 * * 0-4"        # 毎朝 7:05（日本時間・平日）に業績データも更新
+  workflow_dispatch:
+    inputs:
+      daily:
+        description: "業績データも更新する"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DAILY: ${{ github.event.schedule == '5 22 * * 0-4' || (github.event_name == 'workflow_dispatch' && inputs.daily) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: ライブラリを入れる
+        run: pip install -U -r requirements.txt
+
+      - name: 業績データを更新（1日1回）
+        if: env.DAILY == 'true'
+        run: python semi_dashboard.py --daily
+
+      - name: 業績データを保存
+        if: env.DAILY == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/fundamentals.json
+          git diff --cached --quiet || (git commit -m "業績データ更新" && git push)
+
+      - name: ページを作る
+        run: python semi_dashboard.py --build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
