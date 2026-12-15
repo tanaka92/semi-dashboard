@@ -138,6 +138,43 @@ def fetch_prices(symbols: list[str]) -> pd.DataFrame:
     return close.drop(columns=[m for m in missing if m in close.columns])
 
 
+def _mkt(code: str) -> str:
+    """市場の区別（東証 .T、韓国 .KS など。サフィックスなしと指数は米国）"""
+    return code.split(".")[-1] if "." in code and not code.startswith("^") else "US"
+
+
+def _latest_by_market(prices: pd.DataFrame) -> dict[str, pd.Timestamp]:
+    mx: dict[str, pd.Timestamp] = {}
+    for c in prices.columns:
+        s = prices[c].dropna()
+        if s.empty:
+            continue
+        m = _mkt(c)
+        mx[m] = max(mx.get(m, s.index[-1]), s.index[-1])
+    return mx
+
+
+def patch_stale(raw: pd.DataFrame) -> pd.DataFrame:
+    """同じ市場のほかの銘柄より最新日が古い銘柄だけ、直近の株価を取り直す。"""
+    mx = _latest_by_market(raw)
+    stale = [c for c in raw.columns
+             if raw[c].notna().any() and raw[c].dropna().index[-1] < mx[_mkt(c)]]
+    if not stale:
+        return raw
+    print("  最新値を取り直す銘柄:", stale)
+    h = _retry(lambda: yf.download(stale, period="5d", interval="1d", auto_adjust=True,
+                                   progress=False, threads=True), "直近株価", tries=2, wait=10)
+    if h is None or h.empty:
+        return raw
+    c = h["Close"] if isinstance(h.columns, pd.MultiIndex) else h
+    if isinstance(c, pd.Series):
+        c = c.to_frame(stale[0])
+    if "Close" in c.columns and len(stale) == 1:
+        c = c[["Close"]].rename(columns={"Close": stale[0]})
+    c.index = pd.to_datetime(c.index).tz_localize(None) if getattr(c.index, "tz", None) else c.index
+    return raw.combine_first(c[[s for s in stale if s in c.columns]]).sort_index()
+
+
 def compute_snapshot(prices: pd.DataFrame, tickers: pd.DataFrame, fund: dict) -> pd.DataFrame:
     rows = []
     bench = prices[BENCHMARK].dropna() if BENCHMARK in prices else None
@@ -171,10 +208,9 @@ def compute_snapshot(prices: pd.DataFrame, tickers: pd.DataFrame, fund: dict) ->
     if df.empty:
         return df
     # 同じ市場のほかの銘柄より最新日が古いもの＝データ未着
-    df["_last"] = [raw_last for raw_last in df["コード"].map(lambda c: prices[c].dropna().index[-1])]
-    df["_mkt"] = df["コード"].map(lambda c: c.split(".")[-1] if "." in c else "US")
-    latest = df.groupby("_mkt")["_last"].transform("max")
-    df["_stale"] = df["_last"] < latest
+    mx = _latest_by_market(prices)   # 指数（SOX）も含めて市場ごとの最新日
+    last = df["コード"].map(lambda c: prices[c].dropna().index[-1])
+    df["_stale"] = [d < mx[_mkt(c)] for c, d in zip(df["コード"], last)]
     df.loc[df["_stale"], "最終取引日"] = df.loc[df["_stale"], "最終取引日"] + "※"
     return df
 
@@ -405,7 +441,7 @@ def run_build() -> None:
     fund = fund_doc.get("data", {})
 
     print("株価を取得中…")
-    raw = fetch_prices(list(tickers["ticker"]) + [BENCHMARK])
+    raw = patch_stale(fetch_prices(list(tickers["ticker"]) + [BENCHMARK]))
     # 前日比などは各市場の実際の取引日どうしで比べるので、埋める前のデータを使う
     snap = compute_snapshot(raw, tickers, fund)
     prices = raw.ffill(limit=5)  # グラフ用：市場ごとの休場日のずれを埋める
