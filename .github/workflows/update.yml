@@ -1,10 +1,7 @@
 name: ダッシュボード更新
 
+# 起動は「見張り」(ticker.yml) が15分ごとに行う。手動でも実行できる。
 on:
-  schedule:
-    - cron: "7,22,37,52 0-6 * * 1-5"    # 東証の時間帯（日本時間 9:07〜15:52）
-    - cron: "7,22,37,52 13-21 * * 1-5"  # 米国の時間帯（日本時間 22:07〜翌6:52、夏・冬時間とも）
-    - cron: "5 22 * * 0-4"        # 毎朝 7:05（日本時間・平日）に業績データも更新
   workflow_dispatch:
     inputs:
       daily:
@@ -26,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      DAILY: ${{ github.event.schedule == '5 22 * * 0-4' || (github.event_name == 'workflow_dispatch' && inputs.daily) }}
+      DAILY: ${{ inputs.daily }}
     steps:
       - uses: actions/checkout@v4
 

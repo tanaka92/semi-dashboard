@@ -1,0 +1,70 @@
+name: 見張り（15分ごとに更新を起動）
+
+# GitHub のスケジュール実行は混雑で遅れたり飛ばされたりするので、
+# この見張りが動き続けて、15分ごとに「ダッシュボード更新」を起動する。
+# 6時間の上限の前に自分自身を起動し直してつなぐ。
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"   # 見張りが止まっていたら再開させる保険
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: ticker
+  cancel-in-progress: false
+
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: 15分ごとに更新を起動
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'EOF'
+          import datetime as dt, subprocess, time
+
+          SLOTS = (7, 22, 37, 52)          # 毎時この分に起動
+          RUN_FOR = dt.timedelta(hours=5, minutes=40)
+          start = dt.datetime.now(dt.timezone.utc)
+
+          def in_market(t):
+              # 平日（UTC）の 0〜6時台＝東証、13〜21時台＝米国（日本時間 9〜15時台、22〜翌6時台）
+              return t.weekday() < 5 and (t.hour <= 6 or 13 <= t.hour <= 21)
+
+          def is_daily(t):
+              # 日本時間の平日 7:07 ごろ（UTC 日〜木 22:07）は業績データも更新
+              return t.weekday() in (6, 0, 1, 2, 3) and t.hour == 22 and t.minute == 7
+
+          def next_slot(t):
+              t = t.replace(second=0, microsecond=0)
+              while True:
+                  t += dt.timedelta(minutes=1)
+                  if t.minute in SLOTS:
+                      return t
+
+          def dispatch(daily):
+              r = subprocess.run(["gh", "workflow", "run", "update.yml", "-f", f"daily={str(daily).lower()}"],
+                                 capture_output=True, text=True)
+              print(dt.datetime.now(dt.timezone.utc).strftime("%H:%M"), "起動",
+                    "（業績含む）" if daily else "", r.returncode, r.stderr.strip())
+
+          while True:
+              nxt = next_slot(dt.datetime.now(dt.timezone.utc))
+              if nxt - start > RUN_FOR:
+                  break
+              time.sleep(max(0, (nxt - dt.datetime.now(dt.timezone.utc)).total_seconds()))
+              if is_daily(nxt):
+                  dispatch(True)
+              elif in_market(nxt):
+                  dispatch(False)
+
+          r = subprocess.run(["gh", "workflow", "run", "ticker.yml"], capture_output=True, text=True)
+          print("見張りを起動し直しました", r.returncode, r.stderr.strip())
+          EOF
