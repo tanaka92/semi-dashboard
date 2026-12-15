@@ -60,6 +60,7 @@ def _retry(fn, label: str, tries: int = 3, wait: float = 5.0):
 # ---------------------------------------------------------------------------
 REVENUE_ROWS = ["Total Revenue", "TotalRevenue", "Operating Revenue", "OperatingRevenue"]
 GROSS_ROWS = ["Gross Profit", "GrossProfit"]
+OPINC_ROWS = ["Operating Income", "OperatingIncome", "Total Operating Income As Reported"]
 
 
 def _pick(q: pd.DataFrame, names: list[str]):
@@ -83,6 +84,7 @@ def fetch_fundamentals_one(sym: str) -> dict:
         return out
     rev = _pick(q, REVENUE_ROWS)
     gp = _pick(q, GROSS_ROWS)
+    op = _pick(q, OPINC_ROWS)
     if rev is None:
         return out
     quarters = []
@@ -90,14 +92,26 @@ def fetch_fundamentals_one(sym: str) -> dict:
         if not r:
             continue
         g = gp.get(period) if gp is not None else None
+        o = op.get(period) if op is not None else None
         quarters.append({
+            "gross_profit": float(g) if g is not None and pd.notna(g) else None,
+            "operating_income": float(o) if o is not None and pd.notna(o) else None,
             "period": pd.Timestamp(period).strftime("%Y-%m-%d"),
             "revenue": float(r),
             "gross_margin": round(float(g) / float(r) * 100, 1) if g is not None and pd.notna(g) else None,
         })
     out["quarters"] = quarters
     if quarters:
-        out["gross_margin"] = quarters[-1]["gross_margin"]
+        last = quarters[-1]
+        out["gross_margin"] = last["gross_margin"]
+        out["quarter_end"] = last["period"]
+        gpv, opv, rv = last["gross_profit"], last["operating_income"], last["revenue"]
+        if opv is not None:
+            out["op_margin"] = round(opv / rv * 100, 1)
+        # 簡易の損益分岐点：売上原価＝変動費、それ以外の営業費用＝固定費とみなす
+        #   損益分岐点売上 ＝ 固定費 ÷ 粗利率、安全余裕率 ＝ 営業利益 ÷ 粗利
+        if gpv and opv is not None and gpv > 0:
+            out["safety_margin"] = round(opv / gpv * 100, 1)
     if len(quarters) >= 5:
         out["revenue_yoy"] = round((quarters[-1]["revenue"] / quarters[-5]["revenue"] - 1) * 100, 1)
     return out
@@ -190,6 +204,84 @@ def patch_stale(raw: pd.DataFrame) -> pd.DataFrame:
     return raw.sort_index()
 
 
+def rsi(s: pd.Series, n: int = 14) -> float | None:
+    d = s.diff().dropna()
+    if len(d) < n + 1:
+        return None
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    if dn.iloc[-1] == 0:
+        return 100.0
+    return float(100 - 100 / (1 + up.iloc[-1] / dn.iloc[-1]))
+
+
+def fetch_usdjpy() -> float | None:
+    h = _retry(lambda: yf.download("JPY=X", period="5d", interval="1d", auto_adjust=True,
+                                   progress=False), "ドル円", tries=2, wait=5)
+    try:
+        c = h["Close"]
+        c = c.iloc[:, 0] if isinstance(c, pd.DataFrame) else c
+        return float(c.dropna().iloc[-1])
+    except Exception:
+        return None
+
+
+CALC_HTML = """
+<div id="calc">
+<p class="note">証券会社の取引画面の数字を入れてください。入力はこのスマホのブラウザの中だけに保存され、ページやGitHubには送られません。</p>
+<div class="form">
+<label>銘柄<select id="c_sym"></select></label>
+<label>株数<input id="c_qty" type="number" inputmode="decimal" value="1"></label>
+<label>取得単価（現地通貨）<input id="c_buy" type="number" inputmode="decimal"></label>
+<label id="c_fxrow">買ったときのドル円（実際に払ったレート）<input id="c_fx" type="number" inputmode="decimal"></label>
+<label>売買手数料（片道 %）<input id="c_fee" type="number" inputmode="decimal" value="0.495"></label>
+<label id="c_sprow">売るときの為替コスト（円/ドル）<input id="c_spread" type="number" inputmode="decimal" value="0"></label>
+<button id="c_add" type="button">追加</button> <span id="c_err" class="err"></span>
+</div>
+<div class="tw"><table id="c_tbl"><thead><tr><th>銘柄</th><th>株数</th><th>取得単価</th><th>損益分岐の株価</th><th>現在値</th><th>分岐まで</th><th>評価損益（円）</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="note">損益分岐の株価＝売買手数料と為替レートの変化を含めて、売ったときに円で損も得もしない株価。
+ドル建ての株は、ドル円が今のレートのままとして計算します。税金（利益の約20%）と手数料の上限は含みません。</p>
+</div>
+<script>
+(function(){
+const D=window.CALC_DATA, KEY="semiPositions";
+const $=id=>document.getElementById(id);
+let pos=[]; try{pos=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){pos=[]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}};
+const sel=$("c_sym");
+Object.keys(D.prices).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=D.prices[k].name+" ("+k+")";sel.appendChild(o)});
+sel.value=D.prices["LRCX"]?"LRCX":sel.value;
+const isUSD=k=>D.prices[k]&&D.prices[k].cur==="USD";
+function syncRows(){const u=isUSD(sel.value);$("c_fxrow").style.display=u?"":"none";$("c_sprow").style.display=u?"":"none";
+ if(u&&!$("c_fx").value&&D.usdjpy)$("c_fx").value=D.usdjpy.toFixed(2);$("c_fee").value=u?"0.495":"0";}
+sel.addEventListener("change",syncRows);syncRows();
+const f=(v,d)=>v==null||isNaN(v)?"-":Number(v).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d});
+function calc(p){const px=D.prices[p.sym];if(!px)return null;const fee=p.fee/100;
+ if(px.cur==="USD"){if(!D.usdjpy)return null;const fxSell=D.usdjpy-p.spread;
+  const cost=p.qty*p.buy*(1+fee)*p.fx;const be=cost/(p.qty*(1-fee)*fxSell);
+  return {be:be,now:px.price,pnl:p.qty*px.price*(1-fee)*fxSell-cost,dec:2};}
+ const cost=p.qty*p.buy*(1+fee);const be=cost/(p.qty*(1-fee));
+ return {be:be,now:px.price,pnl:p.qty*px.price*(1-fee)-cost,dec:0};}
+function render(){const tb=$("c_tbl").tBodies[0];tb.innerHTML="";
+ pos.forEach((p,i)=>{const r=calc(p);const tr=document.createElement("tr");
+  const gap=r?(r.be/r.now-1)*100:null;
+  const cls=r&&r.pnl>=0?"up":"down";
+  tr.innerHTML="<td>"+(D.prices[p.sym]?D.prices[p.sym].name:p.sym)+"</td><td>"+f(p.qty,0)+"</td><td>"+f(p.buy,2)+"</td><td>"+(r?f(r.be,r.dec):"-")+"</td><td>"+(r?f(r.now,r.dec):"-")+"</td><td>"+(r?(gap<=0?"<span class=up>超えています</span>":"あと"+f(gap,1)+"%"):"-")+"</td><td><span class="+cls+">"+(r?f(r.pnl,0):"-")+"</span></td><td><button data-i="+i+">削除</button></td>";
+  tb.appendChild(tr);});
+ tb.querySelectorAll("button").forEach(b=>b.onclick=()=>{pos.splice(+b.dataset.i,1);save();render();});}
+$("c_add").onclick=()=>{const k=sel.value,u=isUSD(k);
+ const p={sym:k,qty:parseFloat($("c_qty").value),buy:parseFloat($("c_buy").value),fx:u?parseFloat($("c_fx").value):1,
+  fee:parseFloat($("c_fee").value)||0,spread:u?(parseFloat($("c_spread").value)||0):0};
+ if(!(p.qty>0)){$("c_err").textContent="株数を入れてください";return}
+ if(!(p.buy>0)){$("c_err").textContent="取得単価を入れてください";return}
+ if(u&&!(p.fx>0)){$("c_err").textContent="買ったときのドル円を入れてください";return}
+ $("c_err").textContent="";pos.push(p);save();render();};
+["c_qty","c_buy","c_fx"].forEach(id=>$(id).addEventListener("input",()=>{$("c_err").textContent=""}));
+render();})();
+</script>
+"""
+
+
 def compute_snapshot(prices: pd.DataFrame, tickers: pd.DataFrame, fund: dict) -> pd.DataFrame:
     rows = []
     bench = prices[BENCHMARK].dropna() if BENCHMARK in prices else None
@@ -213,6 +305,14 @@ def compute_snapshot(prices: pd.DataFrame, tickers: pd.DataFrame, fund: dict) ->
             "粗利率%": fund.get(sym, {}).get("gross_margin"),
             "売上前年比%": fund.get(sym, {}).get("revenue_yoy"),
             "最終取引日": s.index[-1].strftime("%m/%d"),
+            "_range_pos": (cur - last_year.min()) / (last_year.max() - last_year.min()) * 100
+            if last_year.max() > last_year.min() else None,
+            "_ma200": (cur / s.iloc[-200:].mean() - 1) * 100 if len(s) >= 200 else None,
+            "_rsi": rsi(s.iloc[-120:]),
+            "_safety": fund.get(sym, {}).get("safety_margin"),
+            "_op_margin": fund.get(sym, {}).get("op_margin"),
+            "_qend": fund.get(sym, {}).get("quarter_end"),
+            "_cur": "JPY" if sym.endswith(".T") else "USD" if "." not in sym else None,
         }
         if bench is not None and len(bench) > 1:
             b = bench[bench.index >= last_year.index[0]]
@@ -437,7 +537,9 @@ h1{font-size:20px;margin:4px 0} h2{font-size:17px;margin-top:32px;border-bottom:
 table{border-collapse:collapse;font-size:13px;white-space:nowrap} td,th{border:1px solid #e3e3e3;padding:4px 6px;text-align:right}
 th{background:#f5f5f5;cursor:pointer;position:sticky;top:0} td:nth-child(-n+3){text-align:left}
 .up{color:#0a7a3a} .down{color:#c62828}
-nav a{margin-right:10px;font-size:13px}
+nav a{margin-right:10px;font-size:13px;display:inline-block;margin-bottom:4px}
+.form label{display:block;margin:6px 0;font-size:14px} .form input,.form select{display:block;width:100%;max-width:320px;font-size:16px;padding:6px;margin-top:2px;box-sizing:border-box}
+button{font-size:15px;padding:6px 14px} .err{color:#c62828;font-size:13px}
 </style>
 <script>
 function sortTable(th){const t=th.closest('table'),i=[...th.parentNode.children].indexOf(th),b=t.tBodies[0];
@@ -480,7 +582,8 @@ def run_build() -> None:
              f"<h1>半導体ダッシュボード</h1><p class='note'>最終更新 {now}（日本時間）"
              f"／業績データ {fund_doc.get('updated', '未取得')}<br>"
              "株価は無料データのため15分程度遅れることがあります。表の見出しをタップで並べ替え。</p>",
-             "<nav><a href='#now'>いまの位置</a><a href='#group'>似た動き</a><a href='#price'>値動き</a>"
+             "<nav><a href='#now'>いまの位置</a><a href='#mine'>自分の株</a><a href='#timing'>買い時・売り時</a>"
+             "<a href='#be'>会社の損益分岐</a><a href='#group'>似た動き</a><a href='#price'>値動き</a>"
              "<a href='#ind'>業界指標</a><a href='#capex'>設備投資</a></nav>"]
 
     plot_js = {"first": True}
@@ -497,6 +600,46 @@ def run_build() -> None:
     parts.append("<p class='note'>現在値は各市場の通貨建て。SOX比1年%：プラスならSOX指数より強い。"
                  "似た動きG：下の「似た動き」のグループ番号。"
                  "最終取引日の※：同じ市場のほかの銘柄より古く、最新の株価がまだ届いていないもの。</p>")
+
+    # 自分の株の損益分岐点（ブラウザ内で計算）
+    usdjpy = fetch_usdjpy()
+    calc_prices = {}
+    for _, r in snap.iterrows():
+        if r["_cur"] in ("USD", "JPY") and pd.notna(r["現在値"]):
+            calc_prices[r["コード"]] = {"name": r["銘柄"], "price": round(float(r["現在値"]), 4), "cur": r["_cur"]}
+    parts.append("<h2 id='mine'>自分の株の損益分岐点</h2>")
+    parts.append(f"<p class='note'>ドル円：{usdjpy:.2f}円</p>" if usdjpy else "<p class='note'>ドル円を取得できませんでした。</p>")
+    parts.append("<script>window.CALC_DATA=" + json.dumps({"prices": calc_prices, "usdjpy": usdjpy},
+                                                       ensure_ascii=False) + ";</script>")
+    parts.append(CALC_HTML)
+
+    # 買い時・売り時の目安
+    parts.append("<h2 id='timing'>買い時・売り時の目安</h2>")
+    t = snap[["分類", "銘柄", "現在値"]].copy()
+    t["1年レンジ位置%"] = snap["_range_pos"]
+    t["200日線乖離%"] = snap["_ma200"]
+    t["RSI(14)"] = snap["_rsi"]
+    t["予想PER"] = snap["予想PER"]
+    t["状態"] = [("買われすぎ圏" if v >= 70 else "売られすぎ圏" if v <= 30 else "-")
+                 if v is not None and pd.notna(v) else "-" for v in snap["_rsi"]]
+    parts.append(table_html(t, {"現在値": "price", "1年レンジ位置%": "num", "200日線乖離%": "pct",
+                                "RSI(14)": "num", "予想PER": "num"}))
+    parts.append("<p class='note'>1年レンジ位置：1年の安値=0、高値=100として今どこにいるか。"
+                 "200日線乖離：200日の平均株価からのずれ（大きくプラスなら過熱、マイナスなら冷え込み）。"
+                 "RSI：直近の上げ下げの勢い。70以上は買われすぎ圏、30以下は売られすぎ圏と呼ばれます。"
+                 "いずれも過去の値動きから見た目安で、この先の値動きを示すものではありません。</p>")
+
+    # 会社の損益分岐点
+    parts.append("<h2 id='be'>会社の損益分岐点（不況への耐性）</h2>")
+    b = snap[["分類", "銘柄"]].copy()
+    b["粗利率%"] = snap["粗利率%"]
+    b["営業利益率%"] = snap["_op_margin"]
+    b["赤字までの売上減少余地%"] = snap["_safety"]
+    b["決算期末"] = snap["_qend"]
+    parts.append(table_html(b, {"粗利率%": "num", "営業利益率%": "num", "赤字までの売上減少余地%": "num"}))
+    parts.append("<p class='note'>赤字までの売上減少余地：直近の四半期をもとに、売上が何%減ると営業赤字になるかの推定"
+                 "（安全余裕率＝営業利益÷粗利）。売上原価を変動費、それ以外の営業費用を固定費とみなした簡易計算です。"
+                 "数字が大きいほど不況に強いと言えます。業績データは毎朝更新です。</p>")
 
     parts.append("<h2 id='group'>似た動きのグループ</h2>")
     if cl:
