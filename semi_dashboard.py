@@ -172,7 +172,22 @@ def patch_stale(raw: pd.DataFrame) -> pd.DataFrame:
     if "Close" in c.columns and len(stale) == 1:
         c = c[["Close"]].rename(columns={"Close": stale[0]})
     c.index = pd.to_datetime(c.index).tz_localize(None) if getattr(c.index, "tz", None) else c.index
-    return raw.combine_first(c[[s for s in stale if s in c.columns]]).sort_index()
+    raw = raw.combine_first(c[[s for s in stale if s in c.columns]]).sort_index()
+
+    # それでも古い銘柄は、気配値（現在値）を市場の最新日の値として補う
+    still = [c for c in stale
+             if raw[c].notna().any() and raw[c].dropna().index[-1] < mx[_mkt(c)]]
+    for sym in still:
+        fi = _retry(lambda: yf.Ticker(sym).fast_info, f"{sym} 現在値", tries=2, wait=3)
+        try:
+            lp = float(fi["lastPrice"]) if fi is not None else None
+        except Exception:
+            lp = None
+        if lp and lp > 0:
+            raw.loc[mx[_mkt(sym)], sym] = lp
+            print(f"  {sym}: 現在値 {lp} で補完")
+        time.sleep(0.5)
+    return raw.sort_index()
 
 
 def compute_snapshot(prices: pd.DataFrame, tickers: pd.DataFrame, fund: dict) -> pd.DataFrame:
