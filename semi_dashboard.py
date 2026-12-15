@@ -392,10 +392,10 @@ def run_build() -> None:
     fund = fund_doc.get("data", {})
 
     print("株価を取得中…")
-    prices = fetch_prices(list(tickers["ticker"]) + [BENCHMARK])
-    prices = prices.ffill(limit=5)  # 市場ごとの休場日のずれを埋める
-
-    snap = compute_snapshot(prices, tickers, fund)
+    raw = fetch_prices(list(tickers["ticker"]) + [BENCHMARK])
+    # 前日比などは各市場の実際の取引日どうしで比べるので、埋める前のデータを使う
+    snap = compute_snapshot(raw, tickers, fund)
+    prices = raw.ffill(limit=5)  # グラフ用：市場ごとの休場日のずれを埋める
     labels, cl = compute_clusters(prices, names)
     if labels:
         snap.insert(3, "似た動きG", snap["コード"].map(labels))
@@ -462,7 +462,7 @@ def run_build() -> None:
     parts.append("<p class='note'>投資判断はご自身で。データ：Yahoo Finance（yfinance）、各社発表、SIA。</p></body></html>")
     SITE_DIR.mkdir(exist_ok=True)
     (SITE_DIR / "index.html").write_text("\n".join(parts), encoding="utf-8")
-    feed = build_alexa_feed(snap, prices, now_dt)
+    feed = build_alexa_feed(snap, raw, now_dt)
     (SITE_DIR / "alexa.json").write_text(json.dumps(feed, ensure_ascii=False), encoding="utf-8")
     print("Alexa用要約:", feed["mainText"])
     print(f"完了: {SITE_DIR / 'index.html'}")
