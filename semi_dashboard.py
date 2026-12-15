@@ -570,6 +570,11 @@ def run_build() -> None:
         ly = s1[s1.index >= s1.index[-1] - pd.Timedelta(days=365)]
         print(f"  {sym}: 1年前 {ly.index[0].date()} {ly.iloc[0]:.0f} → 最新 {ly.index[-1].date()} {ly.iloc[-1]:.0f}"
               f"／最小 {ly.min():.0f}（{ly.idxmin().date()}）最大 {ly.max():.0f}（{ly.idxmax().date()}）")
+    for c in raw.columns:   # 確認用：1日で25%以上動いた日（株式分割の取りこぼしの疑い）
+        r1 = raw[c].dropna().pct_change().dropna()
+        big = r1[r1.abs() >= 0.25]
+        if not big.empty:
+            print(f"  大きな変動 {c}: " + "、".join(f"{d.date()} {v*100:+.0f}%" for d, v in big.items()))
     labels, cl = compute_clusters(prices, names)
     if labels:
         snap.insert(3, "似た動きG", snap["コード"].map(labels))
