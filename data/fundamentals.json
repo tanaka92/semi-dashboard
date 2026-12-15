@@ -1,0 +1,964 @@
+{
+ "updated": "2026-12-15 10:26",
+ "data": {
+  "AMAT": {
+   "forward_pe": 11.9,
+   "quarters": [
+    {
+     "period": "2025-07-31",
+     "revenue": 7302000000.0,
+     "gross_margin": 48.8
+    },
+    {
+     "period": "2025-10-31",
+     "revenue": 6800000000.0,
+     "gross_margin": 48.0
+    },
+    {
+     "period": "2026-01-31",
+     "revenue": 7012000000.0,
+     "gross_margin": 49.0
+    },
+    {
+     "period": "2026-04-30",
+     "revenue": 7910000000.0,
+     "gross_margin": 49.9
+    },
+    {
+     "period": "2026-07-31",
+     "revenue": 9115000000.0,
+     "gross_margin": 50.3
+    }
+   ],
+   "gross_margin": 50.3,
+   "revenue_yoy": 24.8
+  },
+  "LRCX": {
+   "forward_pe": 14.2,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 5324173000.0,
+     "gross_margin": 50.4
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 5344791000.0,
+     "gross_margin": 49.6
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 5841488000.0,
+     "gross_margin": 49.8
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 6722238000.0,
+     "gross_margin": 51.7
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 8219418000.0,
+     "gross_margin": 52.3
+    }
+   ],
+   "gross_margin": 52.3,
+   "revenue_yoy": 54.4
+  },
+  "KLAC": {
+   "forward_pe": 19.1,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 3209696000.0,
+     "gross_margin": 61.3
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 3297146000.0,
+     "gross_margin": 61.4
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 3415078000.0,
+     "gross_margin": 61.1
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 3657556000.0,
+     "gross_margin": 61.4
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 4136015000.0,
+     "gross_margin": 61.9
+    }
+   ],
+   "gross_margin": 61.9,
+   "revenue_yoy": 28.9
+  },
+  "ASML": {
+   "forward_pe": 19.9,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 7516000000.0,
+     "gross_margin": 51.6
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 9718100000.0,
+     "gross_margin": 52.2
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 8766900000.0,
+     "gross_margin": 53.0
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 9326500000.0,
+     "gross_margin": 54.0
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 11662000000.0,
+     "gross_margin": 57.4
+    }
+   ],
+   "gross_margin": 57.4,
+   "revenue_yoy": 55.2
+  },
+  "ASM.AS": {
+   "forward_pe": 17.7,
+   "quarters": [
+    {
+     "period": "2025-06-30",
+     "revenue": 835600000.0,
+     "gross_margin": 51.8
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 698300000.0,
+     "gross_margin": 49.8
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 862500000.0,
+     "gross_margin": 53.3
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 1003100000.0,
+     "gross_margin": 51.9
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 1159400000.0,
+     "gross_margin": 52.0
+    }
+   ],
+   "gross_margin": 52.0,
+   "revenue_yoy": 38.8
+  },
+  "TER": {
+   "forward_pe": 18.3,
+   "quarters": [
+    {
+     "period": "2025-06-30",
+     "revenue": 651797000.0,
+     "gross_margin": 57.2
+    },
+    {
+     "period": "2025-09-30",
+     "revenue": 769210000.0,
+     "gross_margin": 58.4
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 1083337000.0,
+     "gross_margin": 57.2
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 1282494000.0,
+     "gross_margin": 60.9
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 1328990000.0,
+     "gross_margin": 59.8
+    }
+   ],
+   "gross_margin": 59.8,
+   "revenue_yoy": 103.9
+  },
+  "8035.T": {
+   "forward_pe": 6.1,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 630082000000.0,
+     "gross_margin": 45.2
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 552047000000.0,
+     "gross_margin": 42.7
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 711818000000.0,
+     "gross_margin": 46.8
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 732388000000.0,
+     "gross_margin": 46.8
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 935067000000.0,
+     "gross_margin": 47.8
+    }
+   ],
+   "gross_margin": 47.8,
+   "revenue_yoy": 48.4
+  },
+  "6857.T": {
+   "forward_pe": 109.3,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 262957000000.0,
+     "gross_margin": 62.2
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 273804000000.0,
+     "gross_margin": 62.0
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 328073000000.0,
+     "gross_margin": 67.4
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 367473000000.0,
+     "gross_margin": 69.5
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 477727000000.0,
+     "gross_margin": 71.1
+    }
+   ],
+   "gross_margin": 71.1,
+   "revenue_yoy": 81.7
+  },
+  "7735.T": {
+   "forward_pe": 8.3,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 138514000000.0,
+     "gross_margin": 36.7
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 151053000000.0,
+     "gross_margin": 38.2
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 180396000000.0,
+     "gross_margin": 40.8
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 121775000000.0,
+     "gross_margin": 35.5
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 186678000000.0,
+     "gross_margin": 38.3
+    }
+   ],
+   "gross_margin": 38.3,
+   "revenue_yoy": 34.8
+  },
+  "6920.T": {
+   "forward_pe": 35.1,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 54171000000.0,
+     "gross_margin": 60.6
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 74087000000.0,
+     "gross_margin": 59.0
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 41281000000.0,
+     "gross_margin": 55.5
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 60946000000.0,
+     "gross_margin": 60.8
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 40369000000.0,
+     "gross_margin": 59.5
+    }
+   ],
+   "gross_margin": 59.5,
+   "revenue_yoy": -25.5
+  },
+  "6146.T": {
+   "forward_pe": 32.6,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 104623000000.0,
+     "gross_margin": 69.5
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 109291000000.0,
+     "gross_margin": 71.4
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 133061000000.0,
+     "gross_margin": 70.9
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 114308000000.0,
+     "gross_margin": 71.3
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 142750000000.0,
+     "gross_margin": 71.7
+    }
+   ],
+   "gross_margin": 71.7,
+   "revenue_yoy": 36.4
+  },
+  "7729.T": {
+   "forward_pe": 20.6,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 46194000000.0,
+     "gross_margin": 40.7
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 35901000000.0,
+     "gross_margin": 41.3
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 53868000000.0,
+     "gross_margin": 42.4
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 36716000000.0,
+     "gross_margin": 41.9
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 55683000000.0,
+     "gross_margin": 43.3
+    }
+   ],
+   "gross_margin": 43.3,
+   "revenue_yoy": 20.5
+  },
+  "6525.T": {
+   "forward_pe": 25.4,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 65416000000.0,
+     "gross_margin": 41.7
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 55853000000.0,
+     "gross_margin": 41.0
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 62021000000.0,
+     "gross_margin": 39.4
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 75414000000.0,
+     "gross_margin": 40.7
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 88629000000.0,
+     "gross_margin": 42.8
+    }
+   ],
+   "gross_margin": 42.8,
+   "revenue_yoy": 35.5
+  },
+  "002371.SZ": {
+   "forward_pe": 35.1,
+   "quarters": [
+    {
+     "period": "2025-06-30",
+     "revenue": 7935516975.91,
+     "gross_margin": 41.3
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 12051732762.97,
+     "gross_margin": 37.2
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 10322863908.82,
+     "gross_margin": 40.8
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 9838552981.74,
+     "gross_margin": 39.3
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 11305675488.89,
+     "gross_margin": 38.3
+    }
+   ],
+   "gross_margin": 38.3,
+   "revenue_yoy": 42.5
+  },
+  "688012.SS": {
+   "forward_pe": 68.9,
+   "quarters": [
+    {
+     "period": "2025-06-30",
+     "revenue": 2787322884.42,
+     "gross_margin": 38.5
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 4322073152.69,
+     "gross_margin": 39.3
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 2914986518.73,
+     "gross_margin": 39.9
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 3776300808.94,
+     "gross_margin": 39.6
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 3634861207.18,
+     "gross_margin": 41.7
+    }
+   ],
+   "gross_margin": 41.7,
+   "revenue_yoy": 30.4
+  },
+  "MU": {
+   "forward_pe": 3.6,
+   "quarters": [
+    {
+     "period": "2025-08-31",
+     "revenue": 11315000000.0,
+     "gross_margin": 44.7
+    },
+    {
+     "period": "2025-11-30",
+     "revenue": 13643000000.0,
+     "gross_margin": 56.0
+    },
+    {
+     "period": "2026-02-28",
+     "revenue": 23860000000.0,
+     "gross_margin": 74.4
+    },
+    {
+     "period": "2026-05-31",
+     "revenue": 41456000000.0,
+     "gross_margin": 84.6
+    },
+    {
+     "period": "2026-08-31",
+     "revenue": 54229000000.0,
+     "gross_margin": 86.8
+    }
+   ],
+   "gross_margin": 86.8,
+   "revenue_yoy": 379.3
+  },
+  "000660.KS": {
+   "forward_pe": 2.2,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 24448929000000.0,
+     "gross_margin": 57.4
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 32826653000000.0,
+     "gross_margin": 68.8
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 52576287000000.0,
+     "gross_margin": 79.3
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 79318746000000.0,
+     "gross_margin": 83.2
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 104615483000000.0,
+     "gross_margin": 85.7
+    }
+   ],
+   "gross_margin": 85.7,
+   "revenue_yoy": 327.9
+  },
+  "005930.KS": {
+   "forward_pe": 2.3,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 86061747000000.0,
+     "gross_margin": 38.9
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 93837371000000.0,
+     "gross_margin": 47.2
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 133873444000000.0,
+     "gross_margin": 61.2
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 171499470000000.0,
+     "gross_margin": 69.6
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 195253209000000.0,
+     "gross_margin": 69.3
+    }
+   ],
+   "gross_margin": 69.3,
+   "revenue_yoy": 126.9
+  },
+  "285A.T": {
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 448346000000.0,
+     "gross_margin": 27.2
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 1334776000000.0,
+     "gross_margin": 27.7
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 211707000000.0,
+     "gross_margin": 212.4
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 1767117000000.0,
+     "gross_margin": 78.1
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 2480035000000.0,
+     "gross_margin": 82.8
+    }
+   ],
+   "gross_margin": 82.8,
+   "revenue_yoy": 453.2
+  },
+  "SNDK": {
+   "forward_pe": 2.4,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 2308000000.0,
+     "gross_margin": 29.8
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 3025000000.0,
+     "gross_margin": 50.9
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 5950000000.0,
+     "gross_margin": 78.4
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 8965000000.0,
+     "gross_margin": 84.6
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 11031000000.0,
+     "gross_margin": 85.0
+    }
+   ],
+   "gross_margin": 85.0,
+   "revenue_yoy": 377.9
+  },
+  "TSM": {
+   "forward_pe": 13.8,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 989918318000.0,
+     "gross_margin": 59.5
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 1046090449000.0,
+     "gross_margin": 62.3
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 1134103440000.0,
+     "gross_margin": 66.2
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 1270380250000.0,
+     "gross_margin": 67.7
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 1494243284000.0,
+     "gross_margin": 66.4
+    }
+   ],
+   "gross_margin": 66.4,
+   "revenue_yoy": 50.9
+  },
+  "INTC": {
+   "forward_pe": 29.0,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 13653000000.0,
+     "gross_margin": 38.2
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 13674000000.0,
+     "gross_margin": 36.1
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 13577000000.0,
+     "gross_margin": 39.4
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 16128000000.0,
+     "gross_margin": 40.4
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 16513000000.0,
+     "gross_margin": 43.0
+    }
+   ],
+   "gross_margin": 43.0,
+   "revenue_yoy": 20.9
+  },
+  "NVDA": {
+   "forward_pe": 7.4,
+   "quarters": [
+    {
+     "period": "2025-07-31",
+     "revenue": 46743000000.0,
+     "gross_margin": 72.4
+    },
+    {
+     "period": "2025-10-31",
+     "revenue": 57006000000.0,
+     "gross_margin": 73.4
+    },
+    {
+     "period": "2026-01-31",
+     "revenue": 68127000000.0,
+     "gross_margin": 75.0
+    },
+    {
+     "period": "2026-04-30",
+     "revenue": 81615000000.0,
+     "gross_margin": 74.9
+    },
+    {
+     "period": "2026-07-31",
+     "revenue": 96221000000.0,
+     "gross_margin": 75.0
+    }
+   ],
+   "gross_margin": 75.0,
+   "revenue_yoy": 105.9
+  },
+  "AMD": {
+   "forward_pe": 23.2,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 9246000000.0,
+     "gross_margin": 51.7
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 10270000000.0,
+     "gross_margin": 54.3
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 10253000000.0,
+     "gross_margin": 52.8
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 11536000000.0,
+     "gross_margin": 53.8
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 13377000000.0,
+     "gross_margin": 53.9
+    }
+   ],
+   "gross_margin": 53.9,
+   "revenue_yoy": 44.7
+  },
+  "AVGO": {
+   "forward_pe": 11.3,
+   "quarters": [
+    {
+     "period": "2025-07-31",
+     "revenue": 15952000000.0,
+     "gross_margin": 67.1
+    },
+    {
+     "period": "2025-10-31",
+     "revenue": 18015000000.0,
+     "gross_margin": 68.0
+    },
+    {
+     "period": "2026-01-31",
+     "revenue": 19311000000.0,
+     "gross_margin": 68.1
+    },
+    {
+     "period": "2026-04-30",
+     "revenue": 22187000000.0,
+     "gross_margin": 69.5
+    },
+    {
+     "period": "2026-07-31",
+     "revenue": 29591000000.0,
+     "gross_margin": 69.1
+    }
+   ],
+   "gross_margin": 69.1,
+   "revenue_yoy": 85.5
+  },
+  "GFS": {
+   "forward_pe": 13.8,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 1688000000.0,
+     "gross_margin": 24.8
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 1830000000.0,
+     "gross_margin": 27.8
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 1634000000.0,
+     "gross_margin": 27.6
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 1786000000.0,
+     "gross_margin": 28.3
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 1899000000.0,
+     "gross_margin": 30.1
+    }
+   ],
+   "gross_margin": 30.1,
+   "revenue_yoy": 12.5
+  },
+  "4063.T": {
+   "forward_pe": 16.3,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 655973000000.0,
+     "gross_margin": 35.0
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 649478000000.0,
+     "gross_margin": 34.4
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 639969000000.0,
+     "gross_margin": 31.5
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 662424000000.0,
+     "gross_margin": 34.7
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 758260000000.0,
+     "gross_margin": 37.1
+    }
+   ],
+   "gross_margin": 37.1,
+   "revenue_yoy": 15.6
+  },
+  "3436.T": {
+   "forward_pe": 43.8,
+   "quarters": [
+    {
+     "period": "2025-06-30",
+     "revenue": 102900000000.0,
+     "gross_margin": 17.8
+    },
+    {
+     "period": "2025-09-30",
+     "revenue": 99064000000.0,
+     "gross_margin": 9.5
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 105234000000.0,
+     "gross_margin": 7.4
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 101402000000.0,
+     "gross_margin": 8.3
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 113614000000.0,
+     "gross_margin": 11.9
+    }
+   ],
+   "gross_margin": 11.9,
+   "revenue_yoy": 10.4
+  },
+  "4186.T": {
+   "forward_pe": 36.5,
+   "quarters": [
+    {
+     "period": "2025-09-30",
+     "revenue": 61156000000.0,
+     "gross_margin": 38.1
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 64250000000.0,
+     "gross_margin": 38.9
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 67077000000.0,
+     "gross_margin": 40.3
+    },
+    {
+     "period": "2026-06-30",
+     "revenue": 72591000000.0,
+     "gross_margin": 37.0
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 77856000000.0,
+     "gross_margin": 39.0
+    }
+   ],
+   "gross_margin": 39.0,
+   "revenue_yoy": 27.3
+  },
+  "ENTG": {
+   "forward_pe": 23.4,
+   "quarters": [
+    {
+     "period": "2025-06-30",
+     "revenue": 792400000.0,
+     "gross_margin": 44.4
+    },
+    {
+     "period": "2025-09-30",
+     "revenue": 807100000.0,
+     "gross_margin": 43.5
+    },
+    {
+     "period": "2025-12-31",
+     "revenue": 823900000.0,
+     "gross_margin": 43.8
+    },
+    {
+     "period": "2026-03-31",
+     "revenue": 811900000.0,
+     "gross_margin": 46.9
+    },
+    {
+     "period": "2026-09-30",
+     "revenue": 1005700000.0,
+     "gross_margin": 49.7
+    }
+   ],
+   "gross_margin": 49.7,
+   "revenue_yoy": 26.9
+  }
+ }
+}
