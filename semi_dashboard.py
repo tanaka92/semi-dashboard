@@ -562,6 +562,14 @@ def run_build() -> None:
     # 前日比などは各市場の実際の取引日どうしで比べるので、埋める前のデータを使う
     snap = compute_snapshot(raw, tickers, fund)
     prices = raw.ffill(limit=5)  # グラフ用：市場ごとの休場日のずれを埋める
+    # 確認用：計算結果をログに出す
+    with pd.option_context("display.width", 250, "display.max_columns", 20, "display.max_rows", 100):
+        print(snap[["コード", "現在値", "前日比%", "1年%", "SOX比1年%", "高値から%", "最終取引日"]].round(1).to_string())
+    for sym in [c for c in raw.columns if c.endswith(".KS")]:
+        s1 = raw[sym].dropna()
+        ly = s1[s1.index >= s1.index[-1] - pd.Timedelta(days=365)]
+        print(f"  {sym}: 1年前 {ly.index[0].date()} {ly.iloc[0]:.0f} → 最新 {ly.index[-1].date()} {ly.iloc[-1]:.0f}"
+              f"／最小 {ly.min():.0f}（{ly.idxmin().date()}）最大 {ly.max():.0f}（{ly.idxmax().date()}）")
     labels, cl = compute_clusters(prices, names)
     if labels:
         snap.insert(3, "似た動きG", snap["コード"].map(labels))
