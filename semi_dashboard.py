@@ -167,7 +167,16 @@ def compute_snapshot(prices: pd.DataFrame, tickers: pd.DataFrame, fund: dict) ->
             if len(b) > 1:
                 row["SOX比1年%"] = ((1 + row["1年%"] / 100) / (b.iloc[-1] / b.iloc[0]) - 1) * 100
         rows.append(row)
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    if df.empty:
+        return df
+    # 同じ市場のほかの銘柄より最新日が古いもの＝データ未着
+    df["_last"] = [raw_last for raw_last in df["コード"].map(lambda c: prices[c].dropna().index[-1])]
+    df["_mkt"] = df["コード"].map(lambda c: c.split(".")[-1] if "." in c else "US")
+    latest = df.groupby("_mkt")["_last"].transform("max")
+    df["_stale"] = df["_last"] < latest
+    df.loc[df["_stale"], "最終取引日"] = df.loc[df["_stale"], "最終取引日"] + "※"
+    return df
 
 
 def compute_clusters(prices: pd.DataFrame, names: dict[str, str]):
@@ -336,9 +345,10 @@ def build_alexa_feed(snap: pd.DataFrame, prices: pd.DataFrame, now: dt.datetime)
         b = prices[BENCHMARK].dropna()
         if len(b) > 1:
             lines.append(f"SOX指数は前日比{_speak_pct((b.iloc[-1] / b.iloc[-2] - 1) * 100)}。")
-    by_group = snap.groupby("分類", sort=False)["前日比%"].mean()
+    fresh = snap[~snap["_stale"]] if "_stale" in snap else snap
+    by_group = fresh.groupby("分類", sort=False)["前日比%"].mean()
     lines.append("分類別の平均は、" + "、".join(f"{g}が{_speak_pct(v)}" for g, v in by_group.items()) + "。")
-    s = snap.dropna(subset=["前日比%"]).sort_values("前日比%")
+    s = fresh.dropna(subset=["前日比%"]).sort_values("前日比%")
     if len(s) >= 2:
         top, bottom = s.iloc[-1], s.iloc[0]
         lines.append(f"最も上がったのは{top['銘柄']}で{_speak_pct(top['前日比%'])}、"
@@ -348,6 +358,9 @@ def build_alexa_feed(snap: pd.DataFrame, prices: pd.DataFrame, now: dt.datetime)
         if r.empty:
             continue
         r = r.iloc[0]
+        if r.get("_stale", False):
+            lines.append(f"{r['銘柄']}は最新の株価がまだ届いていません。")
+            continue
         lines.append(f"{r['銘柄']}は前日比{_speak_pct(r['前日比%'])}、"
                      f"1年の高値から{abs(r['高値から%']):.0f}パーセント下の水準です。")
     lines.append("詳しくはダッシュボードをご覧ください。")
@@ -429,9 +442,10 @@ def run_build() -> None:
     parts.append("<h2 id='now'>いまの位置</h2>")
     kinds = {"現在値": "price", "前日比%": "pct", "1年%": "pct", "高値から%": "pct", "SOX比1年%": "pct",
              "予想PER": "num", "粗利率%": "num", "売上前年比%": "pct"}
-    parts.append(table_html(snap, kinds))
+    parts.append(table_html(snap[[c for c in snap.columns if not c.startswith("_")]], kinds))
     parts.append("<p class='note'>現在値は各市場の通貨建て。SOX比1年%：プラスならSOX指数より強い。"
-                 "似た動きG：下の「似た動き」のグループ番号。</p>")
+                 "似た動きG：下の「似た動き」のグループ番号。"
+                 "最終取引日の※：同じ市場のほかの銘柄より古く、最新の株価がまだ届いていないもの。</p>")
 
     parts.append("<h2 id='group'>似た動きのグループ</h2>")
     if cl:
