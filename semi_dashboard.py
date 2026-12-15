@@ -316,6 +316,51 @@ def table_html(df: pd.DataFrame, kinds: dict[str, str]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Alexa のフラッシュニュース用の要約
+# ---------------------------------------------------------------------------
+WATCH = ["LRCX", "ASML", "8035.T"]   # 個別に読み上げる銘柄
+PAGE_URL = "https://tanaka92.github.io/semi-dashboard/"
+
+
+def _speak_pct(v: float) -> str:
+    if v is None or (isinstance(v, float) and np.isnan(v)):
+        return "不明"
+    if abs(v) < 0.05:
+        return "横ばい"
+    return f"{abs(v):.1f}パーセント{'上昇' if v > 0 else '下落'}"
+
+
+def build_alexa_feed(snap: pd.DataFrame, prices: pd.DataFrame, now: dt.datetime) -> dict:
+    lines = [f"{now.month}月{now.day}日、半導体株のまとめです。"]
+    if BENCHMARK in prices:
+        b = prices[BENCHMARK].dropna()
+        if len(b) > 1:
+            lines.append(f"SOX指数は前日比{_speak_pct((b.iloc[-1] / b.iloc[-2] - 1) * 100)}。")
+    by_group = snap.groupby("分類", sort=False)["前日比%"].mean()
+    lines.append("分類別の平均は、" + "、".join(f"{g}が{_speak_pct(v)}" for g, v in by_group.items()) + "。")
+    s = snap.dropna(subset=["前日比%"]).sort_values("前日比%")
+    if len(s) >= 2:
+        top, bottom = s.iloc[-1], s.iloc[0]
+        lines.append(f"最も上がったのは{top['銘柄']}で{_speak_pct(top['前日比%'])}、"
+                     f"最も下がったのは{bottom['銘柄']}で{_speak_pct(bottom['前日比%'])}。")
+    for sym in WATCH:
+        r = snap[snap["コード"] == sym]
+        if r.empty:
+            continue
+        r = r.iloc[0]
+        lines.append(f"{r['銘柄']}は前日比{_speak_pct(r['前日比%'])}、"
+                     f"1年の高値から{abs(r['高値から%']):.0f}パーセント下の水準です。")
+    lines.append("詳しくはダッシュボードをご覧ください。")
+    return {
+        "uid": f"semi-dashboard-{now.strftime('%Y%m%d%H%M')}",
+        "updateDate": now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.0Z"),
+        "titleText": "半導体株のまとめ",
+        "mainText": "".join(lines),
+        "redirectionUrl": PAGE_URL,
+    }
+
+
+# ---------------------------------------------------------------------------
 # ページ
 # ---------------------------------------------------------------------------
 PAGE_HEAD = """<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
@@ -365,7 +410,8 @@ def run_build() -> None:
         cap["capex"] = pd.to_numeric(cap["capex"], errors="coerce")
         cap = cap.dropna(subset=["capex"])
 
-    now = dt.datetime.now(JST).strftime("%Y-%m-%d %H:%M")
+    now_dt = dt.datetime.now(JST)
+    now = now_dt.strftime("%Y-%m-%d %H:%M")
     parts = [PAGE_HEAD,
              f"<h1>半導体ダッシュボード</h1><p class='note'>最終更新 {now}（日本時間）"
              f"／業績データ {fund_doc.get('updated', '未取得')}<br>"
@@ -416,6 +462,9 @@ def run_build() -> None:
     parts.append("<p class='note'>投資判断はご自身で。データ：Yahoo Finance（yfinance）、各社発表、SIA。</p></body></html>")
     SITE_DIR.mkdir(exist_ok=True)
     (SITE_DIR / "index.html").write_text("\n".join(parts), encoding="utf-8")
+    feed = build_alexa_feed(snap, prices, now_dt)
+    (SITE_DIR / "alexa.json").write_text(json.dumps(feed, ensure_ascii=False), encoding="utf-8")
+    print("Alexa用要約:", feed["mainText"])
     print(f"完了: {SITE_DIR / 'index.html'}")
 
 
