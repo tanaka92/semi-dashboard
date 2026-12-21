@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-21 07:08",
+ "updated": "2026-12-22 07:08",
  "data": {
   "AMAT": {
-   "forward_pe": 13.2,
+   "forward_pe": 12.8,
    "quarters": [
     {
      "gross_profit": 3265000000.0,
@@ -47,7 +47,7 @@
    "safety_margin": 67.1
   },
   "LRCX": {
-   "forward_pe": 16.1,
+   "forward_pe": 15.6,
    "quarters": [
     {
      "gross_profit": 2684879000.0,
@@ -92,7 +92,7 @@
    "safety_margin": 76.4
   },
   "KLAC": {
-   "forward_pe": 21.5,
+   "forward_pe": 20.7,
    "quarters": [
     {
      "gross_profit": 1966626000.0,
@@ -137,7 +137,7 @@
    "safety_margin": 72.8
   },
   "ASML": {
-   "forward_pe": 22.4,
+   "forward_pe": 22.0,
    "quarters": [
     {
      "gross_profit": 3880300000.0,
@@ -182,7 +182,7 @@
    "safety_margin": 77.2
   },
   "ASM.AS": {
-   "forward_pe": 18.6,
+   "forward_pe": 18.4,
    "quarters": [
     {
      "gross_profit": null,
@@ -227,7 +227,7 @@
    "safety_margin": 62.8
   },
   "TER": {
-   "forward_pe": 20.2,
+   "forward_pe": 20.1,
    "quarters": [
     {
      "gross_profit": 449306000.0,
@@ -317,7 +317,7 @@
    "safety_margin": 66.0
   },
   "6857.T": {
-   "forward_pe": 123.2,
+   "forward_pe": 126.1,
    "quarters": [
     {
      "gross_profit": 163641000000.0,
@@ -362,7 +362,7 @@
    "safety_margin": 78.5
   },
   "7735.T": {
-   "forward_pe": 9.0,
+   "forward_pe": 8.7,
    "quarters": [
     {
      "gross_profit": 50777000000.0,
@@ -407,7 +407,7 @@
    "safety_margin": 56.2
   },
   "6920.T": {
-   "forward_pe": 35.0,
+   "forward_pe": 36.9,
    "quarters": [
     {
      "gross_profit": 32807000000.0,
@@ -452,7 +452,7 @@
    "safety_margin": 65.6
   },
   "6146.T": {
-   "forward_pe": 34.3,
+   "forward_pe": 35.0,
    "quarters": [
     {
      "gross_profit": 72748000000.0,
@@ -497,7 +497,7 @@
    "safety_margin": 99.8
   },
   "7729.T": {
-   "forward_pe": 22.4,
+   "forward_pe": 22.5,
    "quarters": [
     {
      "gross_profit": 18783000000.0,
@@ -542,7 +542,7 @@
    "safety_margin": 59.8
   },
   "6525.T": {
-   "forward_pe": 28.0,
+   "forward_pe": 26.6,
    "quarters": [
     {
      "gross_profit": 27277000000.0,
@@ -587,7 +587,7 @@
    "safety_margin": 55.0
   },
   "002371.SZ": {
-   "forward_pe": 38.9,
+   "forward_pe": 38.6,
    "quarters": [
     {
      "gross_profit": null,
@@ -632,7 +632,7 @@
    "safety_margin": 54.8
   },
   "688012.SS": {
-   "forward_pe": 72.1,
+   "forward_pe": 70.3,
    "quarters": [
     {
      "gross_profit": null,
@@ -767,7 +767,7 @@
    "safety_margin": 93.0
   },
   "005930.KS": {
-   "forward_pe": 2.4,
+   "forward_pe": 2.5,
    "quarters": [
     {
      "gross_profit": 33492127000000.0,
@@ -901,7 +901,7 @@
    "safety_margin": 93.6
   },
   "TSM": {
-   "forward_pe": 15.2,
+   "forward_pe": 15.3,
    "quarters": [
     {
      "gross_profit": 588542829000.0,
@@ -946,7 +946,7 @@
    "safety_margin": 88.3
   },
   "INTC": {
-   "forward_pe": 32.8,
+   "forward_pe": 33.0,
    "quarters": [
     {
      "gross_profit": 5218000000.0,
@@ -1036,7 +1036,7 @@
    "safety_margin": 88.3
   },
   "AMD": {
-   "forward_pe": 29.1,
+   "forward_pe": 28.7,
    "quarters": [
     {
      "gross_profit": 4780000000.0,
@@ -1081,7 +1081,7 @@
    "safety_margin": 39.3
   },
   "AVGO": {
-   "forward_pe": 12.7,
+   "forward_pe": 13.0,
    "quarters": [
     {
      "gross_profit": 12249000000.0,
@@ -1126,7 +1126,7 @@
    "safety_margin": 78.5
   },
   "GFS": {
-   "forward_pe": 15.5,
+   "forward_pe": 15.2,
    "quarters": [
     {
      "gross_profit": 419000000.0,
@@ -1216,7 +1216,7 @@
    "safety_margin": 75.5
   },
   "3436.T": {
-   "forward_pe": 48.1,
+   "forward_pe": 48.2,
    "quarters": [
     {
      "gross_profit": 18291000000.0,
@@ -1261,7 +1261,7 @@
    "safety_margin": -8.1
   },
   "4186.T": {
-   "forward_pe": 39.2,
+   "forward_pe": 39.6,
    "quarters": [
     {
      "gross_profit": 23284000000.0,
@@ -1306,7 +1306,7 @@
    "safety_margin": 56.6
   },
   "ENTG": {
-   "forward_pe": 28.2,
+   "forward_pe": 27.7,
    "quarters": [
     {
      "gross_profit": 351300000.0,
