@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 07:08",
+ "updated": "2026-12-28 07:08",
  "data": {
   "AMAT": {
    "forward_pe": 12.0,
@@ -272,7 +272,7 @@
    "safety_margin": 55.5
   },
   "8035.T": {
-   "forward_pe": 6.4,
+   "forward_pe": 6.3,
    "quarters": [
     {
      "gross_profit": 284891000000.0,
@@ -317,7 +317,7 @@
    "safety_margin": 66.0
   },
   "6857.T": {
-   "forward_pe": 114.5,
+   "forward_pe": 112.0,
    "quarters": [
     {
      "gross_profit": 163641000000.0,
@@ -362,7 +362,7 @@
    "safety_margin": 78.5
   },
   "7735.T": {
-   "forward_pe": 8.4,
+   "forward_pe": 8.3,
    "quarters": [
     {
      "gross_profit": 50777000000.0,
@@ -407,7 +407,7 @@
    "safety_margin": 56.2
   },
   "6920.T": {
-   "forward_pe": 34.7,
+   "forward_pe": 34.1,
    "quarters": [
     {
      "gross_profit": 32807000000.0,
@@ -452,7 +452,7 @@
    "safety_margin": 65.6
   },
   "6146.T": {
-   "forward_pe": 33.6,
+   "forward_pe": 33.5,
    "quarters": [
     {
      "gross_profit": 72748000000.0,
@@ -497,7 +497,7 @@
    "safety_margin": 99.8
   },
   "7729.T": {
-   "forward_pe": 21.9,
+   "forward_pe": 22.0,
    "quarters": [
     {
      "gross_profit": 18783000000.0,
@@ -542,7 +542,7 @@
    "safety_margin": 59.8
   },
   "6525.T": {
-   "forward_pe": 25.8,
+   "forward_pe": 24.8,
    "quarters": [
     {
      "gross_profit": 27277000000.0,
@@ -587,7 +587,7 @@
    "safety_margin": 55.0
   },
   "002371.SZ": {
-   "forward_pe": 35.8,
+   "forward_pe": 34.4,
    "quarters": [
     {
      "gross_profit": null,
@@ -632,7 +632,7 @@
    "safety_margin": 54.8
   },
   "688012.SS": {
-   "forward_pe": 66.3,
+   "forward_pe": 64.0,
    "quarters": [
     {
      "gross_profit": null,
@@ -1171,7 +1171,7 @@
    "safety_margin": 40.3
   },
   "4063.T": {
-   "forward_pe": 16.7,
+   "forward_pe": 16.6,
    "quarters": [
     {
      "gross_profit": 229911000000.0,
@@ -1216,7 +1216,7 @@
    "safety_margin": 75.5
   },
   "3436.T": {
-   "forward_pe": 47.8,
+   "forward_pe": 47.1,
    "quarters": [
     {
      "gross_profit": 18291000000.0,
@@ -1261,7 +1261,7 @@
    "safety_margin": -8.1
   },
   "4186.T": {
-   "forward_pe": 37.9,
+   "forward_pe": 37.1,
    "quarters": [
     {
      "gross_profit": 23284000000.0,
