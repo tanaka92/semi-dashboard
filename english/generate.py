@@ -147,7 +147,8 @@ def clean(t: str) -> str:
     t = t.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
     t = re.sub(r"^\s*(woman|man|professor|speaker)\s*:\s*", "", t, flags=re.I)
     t = re.sub(r"\([^)]*\)|\*+", "", t)
-    return re.sub(r"\s+", " ", t).strip()
+    t = re.sub(r"(?<=[a-z]) th\b", "th", t)          # 「fifteen th」のような切れ方を直す
+    return re.sub(r"\s+", " ", t).strip().strip('"').strip()
 
 
 def valid(seg: dict, kind: str) -> bool:
