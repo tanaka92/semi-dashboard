@@ -42,6 +42,10 @@ jobs:
               # 日本時間の平日 7:07 ごろ（UTC 日〜木 22:07）は業績データも更新
               return t.weekday() in (6, 0, 1, 2, 3) and t.hour == 22 and t.minute == 7
 
+          def is_english_hour(t):
+              # 日本時間 5〜23時台は、毎時1回、英語のフィードを次の7本に進める
+              return t.minute == 7 and (t.hour + 9) % 24 >= 5
+
           def next_slot(t):
               t = t.replace(second=0, microsecond=0)
               while True:
@@ -62,8 +66,11 @@ jobs:
               time.sleep(max(0, (nxt - dt.datetime.now(dt.timezone.utc)).total_seconds()))
               if is_daily(nxt):
                   dispatch(True)
-              elif in_market(nxt):
+              elif in_market(nxt) or is_english_hour(nxt):
                   dispatch(False)
+              if nxt.hour == 17 and nxt.minute == 22:      # 日本時間 2:22 に新しい英語の音声を作る
+                  r = subprocess.run(["gh", "workflow", "run", "english.yml"], capture_output=True, text=True)
+                  print("英語の音声づくりを起動", r.returncode, r.stderr.strip())
 
           r = subprocess.run(["gh", "workflow", "run", "ticker.yml"], capture_output=True, text=True)
           print("見張りを起動し直しました", r.returncode, r.stderr.strip())

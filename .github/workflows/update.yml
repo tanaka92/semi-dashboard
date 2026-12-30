@@ -50,6 +50,14 @@ jobs:
       - name: ページを作る
         run: python semi_dashboard.py --build
 
+      - name: ビジネス英語のページとAlexa用フィードを作る
+        continue-on-error: true      # 失敗しても株のページは更新する
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python english/publish.py site site
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -1,0 +1,75 @@
+name: ビジネス英語の音声を作る
+
+# 起動は「見張り」(ticker.yml) が毎日 2:22（日本時間）に行う。手動でも実行できる。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: english
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        job: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    env:
+      KOKORO_DIR: /home/runner/kokoro
+      OLLAMA_MODELS: /home/runner/ollama-models
+      ENGLISH_MODEL: gemma3:4b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /home/runner/kokoro
+            /home/runner/ollama-models
+          key: english-models-v1
+      - name: 準備
+        run: |
+          pip install -q kokoro-onnx==0.4.9 numpy
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          mkdir -p "$KOKORO_DIR" "$OLLAMA_MODELS"
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -s "$KOKORO_DIR/$f" ] || { curl -fsSL --retry 3 -o "$KOKORO_DIR/$f.part" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f" && mv "$KOKORO_DIR/$f.part" "$KOKORO_DIR/$f"; }
+          done
+          curl -fsSL --retry 3 https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 &
+          for i in $(seq 30); do curl -fs http://127.0.0.1:11434/ && break; sleep 1; done
+          ollama pull "$ENGLISH_MODEL"
+      - name: 英文と音声を作る
+        run: python english/generate.py --batch ${{ github.run_number }} --job ${{ matrix.job }} --count 2 --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: english-${{ matrix.job }}
+          path: out
+          retention-days: 1
+
+  publish:
+    needs: make
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: english-*
+          path: out
+          merge-multiple: true
+      - run: python3 english/publish.py collect out
+      - run: gh workflow run update.yml -f daily=false

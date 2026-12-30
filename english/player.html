@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ビジネス英語 連続再生</title>
+<style>
+:root{--bg:#f6f5f1;--fg:#1d2320;--sub:#5d6862;--line:#d6d8d2;--ac:#1f6b4f;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--fg:#e9ece9;--sub:#9da8a2;--line:#313834;--ac:#6fc3a0;--on:#10201a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:680px;margin:auto;padding:20px 16px 170px}
+h1{font-size:20px;margin:0 0 2px}p{margin:0;color:var(--sub);font-size:14px}
+h2{font-size:17px;margin:28px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
+.l{margin:0 0 10px;color:var(--fg);font-size:17px}.l b{color:var(--sub);font-size:13px;font-weight:600;margin-right:8px}
+footer{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+footer>div{max-width:680px;margin:auto}audio{width:100%;display:block;margin-bottom:8px}
+.r{display:flex;gap:8px}button,select{flex:1;min-height:44px;font:inherit;font-size:15px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg)}
+#play{background:var(--ac);color:var(--on);border-color:var(--ac);font-weight:600}
+</style></head><body><main>
+<h1 id="t">読み込み中</h1><p id="s"></p><div id="x"></div></main>
+<footer><div><audio id="a" controls preload="auto"></audio><div class="r">
+<button id="play">連続再生</button><button id="next">次へ</button>
+<select id="v" aria-label="速さ"><option value="0.8">0.8倍</option><option value="1" selected>1倍</option><option value="1.2">1.2倍</option></select>
+</div></div></footer>
+<script>
+const $=i=>document.getElementById(i),a=$("a");let lib=[],q=[],cur=null,fails=0;
+function shuffle(v){for(let i=v.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[v[i],v[j]]=[v[j],v[i]]}return v}
+async function load(){const r=await fetch("library.json",{cache:"no-store"});if(!r.ok)throw 0;lib=await r.json()}
+async function next(play){
+  if(!q.length){try{await load()}catch(e){}           // 一巡したら新しい一覧を取り直す
+    q=shuffle(lib.slice());if(q.length>1&&cur&&q[0].id===cur.id)q.push(q.shift())}
+  cur=q.shift();if(!cur){$("t").textContent="音声を読み込めませんでした";return}
+  a.src=cur.id+".mp3";a.defaultPlaybackRate=a.playbackRate=+$("v").value;show();
+  if(play)a.play().catch(()=>{})}
+function show(){
+  $("t").textContent=cur.label;$("s").textContent=`約${Math.round(cur.sec/60)}分、全${lib.length}本をランダムに再生`;
+  const x=$("x");x.textContent="";
+  for(const g of cur.segments){const h=document.createElement("h2");h.textContent=g.title;x.append(h);
+    const two=new Set(g.lines.map(l=>l.speaker)).size>1;
+    for(const l of g.lines){const p=document.createElement("p");p.className="l";
+      if(two){const b=document.createElement("b");b.textContent=l.speaker==="woman"?"W":"M";p.append(b)}
+      p.append(l.text);x.append(p)}}
+  scrollTo(0,0);
+  if("mediaSession"in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:cur.segments[0].title,artist:cur.label});
+    navigator.mediaSession.setActionHandler("nexttrack",()=>next(true))}}
+a.onended=()=>next(true);a.onplaying=()=>{fails=0};
+a.onerror=()=>{if(++fails>5){$("s").textContent="通信できません。電波を確認して「次へ」を押してください";return}setTimeout(()=>next(true),2000*fails)};
+a.onplay=a.onpause=()=>{$("play").textContent=a.paused?"連続再生":"一時停止"};
+$("play").onclick=()=>a.paused?a.play():a.pause();$("next").onclick=()=>{fails=0;next(true)};
+$("v").onchange=()=>{a.defaultPlaybackRate=a.playbackRate=+$("v").value};
+next(false);
+</script></body></html>
