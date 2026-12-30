@@ -51,7 +51,11 @@ jobs:
           ollama pull "$ENGLISH_MODEL"
       - name: 英文と音声を作る
         run: python english/generate.py --batch ${{ github.run_number }} --job ${{ matrix.job }} --count 2 --out out
+      - name: 失敗したときの記録
+        if: failure()
+        run: tail -60 ollama.log
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}      # 1本だけでもできていれば使う
         with:
           name: english-${{ matrix.job }}
           path: out

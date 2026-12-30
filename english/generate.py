@@ -7,7 +7,7 @@
 """
 from __future__ import annotations
 
-import argparse, json, os, random, re, subprocess, urllib.request
+import argparse, json, os, random, re, subprocess, urllib.error, urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -66,20 +66,13 @@ RULES = (
     "dates and prices in words. Use invented people and invented company names only. Text will be read aloud, "
     "so use no symbols, lists, stage directions, emojis or headings, and never leave a blank or a placeholder. "
 )
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "title": {"type": "string"},
-        "lines": {"type": "array", "items": {
-            "type": "object",
-            "properties": {"speaker": {"type": "string", "enum": ["woman", "man"]}, "text": {"type": "string"}},
-            "required": ["speaker", "text"]}},
-    },
-    "required": ["title", "lines"],
-}
+FORMAT = (
+    " Use exactly this format and output nothing else. First line: 'Title: ' and the title. "
+    "Then one line per turn, starting with 'W: ' when the woman speaks or 'M: ' when the man speaks."
+)
 
 
-def make_prompt(kind: str, rng: random.Random) -> str:
+def make_prompt_body(kind: str, rng: random.Random) -> str:
     ind, topic = rng.choice(INDUSTRIES), rng.choice(TALK_TOPICS)
     if kind == "conversation":
         return RULES + (
@@ -99,12 +92,39 @@ def make_prompt(kind: str, rng: random.Random) -> str:
         "Write about three hundred words, split into eight to ten lines. Give a short title.")
 
 
+def make_prompt(kind: str, rng: random.Random) -> str:
+    return make_prompt_body(kind, rng) + FORMAT
+
+
 def ask(prompt: str, seed: int) -> dict:
-    body = json.dumps({"model": MODEL, "prompt": prompt, "format": SCHEMA, "stream": False,
-                       "options": {"seed": seed, "temperature": 0.9, "num_predict": 1400}}).encode()
+    body = json.dumps({"model": MODEL, "prompt": prompt, "stream": False,
+                       "options": {"seed": seed, "temperature": 0.8, "num_predict": 1000}}).encode()
     req = urllib.request.Request("http://127.0.0.1:11434/api/generate", body, {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=900) as r:
-        return json.loads(json.load(r)["response"])
+    try:
+        with urllib.request.urlopen(req, timeout=600) as r:
+            res = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"{e.code} {e.read()[:300]!r}") from e
+    if res.get("done_reason") == "length":
+        raise ValueError("長すぎて途中で切れた")
+    return parse(res["response"])
+
+
+def parse(text: str) -> dict:
+    title, lines = "", []
+    for raw in text.replace("*", "").splitlines():
+        t = raw.strip()
+        if not t or t.startswith("```"):
+            continue
+        if m := re.match(r"title\s*:\s*(.+)", t, re.I):
+            title = m[1].strip(" \"'")
+        elif m := re.match(r"(w|m|woman|man)\s*:\s*(.+)", t, re.I):
+            lines.append({"speaker": "woman" if m[1].lower().startswith("w") else "man", "text": m[2]})
+        elif lines:
+            lines.append({"speaker": lines[-1]["speaker"], "text": t})
+    if not title or not lines:
+        raise ValueError("形式が違う: " + repr(text[:120]))
+    return {"title": title, "lines": lines}
 
 
 def clean(t: str) -> str:
@@ -126,7 +146,7 @@ def valid(seg: dict, kind: str) -> bool:
 
 
 def segment(kind: str, rng: random.Random) -> dict:
-    for _ in range(5):
+    for _ in range(8):
         try:
             seg = ask(make_prompt(kind, rng), rng.randrange(2**31))
             seg = {"title": clean(seg["title"]),
@@ -136,9 +156,9 @@ def segment(kind: str, rng: random.Random) -> dict:
                     x["speaker"] = seg["lines"][0]["speaker"]
             if valid(seg, kind):
                 return seg
-            print("作り直し: 条件に合わない英文")
+            print("作り直し: 条件に合わない英文:", json.dumps(seg, ensure_ascii=False)[:1500], flush=True)
         except (ValueError, KeyError, OSError) as e:
-            print("作り直し:", type(e).__name__, e)
+            print("作り直し:", type(e).__name__, e, flush=True)
     raise RuntimeError("英文を作れませんでした")
 
 
