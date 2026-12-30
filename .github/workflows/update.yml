@@ -71,3 +71,12 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: 英語のフィードと音声が開けるか確認
+        continue-on-error: true
+        run: |
+          B=https://tanaka92.github.io/semi-dashboard/english
+          for f in feed feed2; do
+            curl -fsS --retry 3 -o $f.json -w "$f.json %{http_code} %{content_type}\n" "$B/$f.json?$(date +%s)"
+            jq -r '.[] | .uid + "  " + .titleText' $f.json
+            curl -fsS -o /dev/null -w "音声 %{http_code} %{content_type} %{size_download}\n" "$(jq -r '.[0].streamUrl' $f.json)"
+          done
