@@ -33,6 +33,7 @@ def collect(src: Path) -> None:
     if not new:
         sys.exit("新しい音声がありません")
     ids = {x["id"] for x in new}
+    items = [x for x in items if x["kind"] == "conversation" or x.get("v", 1) >= 2]   # 初版の一人二役の音声は捨てる
     items = ([x for x in items if x["id"] not in ids] + new)[-KEEP:]
     gh("release", "upload", TAG, "--clobber", *[str(src / f"{x['id']}.mp3") for x in new])
     Path("library.json").write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")

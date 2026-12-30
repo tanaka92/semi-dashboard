@@ -62,7 +62,8 @@ LABEL = {"conversation": "Business Conversations", "talk": "Business Talks and A
 
 RULES = (
     "Write natural, grammatically correct business English at the level of the TOEIC Listening test "
-    "(CEFR B1 to B2). Use complete sentences and common business vocabulary. Spell out numbers, times, "
+    "(CEFR B1 to B2). Use complete, fairly short sentences of about twelve to eighteen words and common business "
+    "vocabulary, not showy words. Do not mention a year. Spell out numbers, times, "
     "dates and prices in words. Use invented people and invented company names only. Text will be read aloud, "
     "so use no symbols, lists, stage directions, emojis or headings, and never leave a blank or a placeholder. "
 )
@@ -70,6 +71,17 @@ FORMAT = (
     " Use exactly this format and output nothing else. First line: 'Title: ' and the title. "
     "Then one line per turn, starting with 'W: ' when the woman speaks or 'M: ' when the man speaks."
 )
+
+
+FORMAT_SOLO = (
+    " It is one continuous speech by one person: nobody else speaks, replies or asks a question. "
+    "Use exactly this format and output nothing else. First line: 'Title: ' and the title. "
+    "Then only the words of the speech, with each part on its own line and no speaker labels."
+)
+WOMEN_NAMES = ["Maria", "Keiko", "Priya", "Helen", "Fatima", "Olivia", "Mei", "Carla", "Ingrid", "Naomi", "Grace", "Lucia"]
+MEN_NAMES = ["Kenji", "Omar", "Peter", "Rajesh", "Lucas", "Henry", "Wei", "Marco", "Samuel", "Anton", "Victor", "Paul"]
+SURNAMES = ["Tanaka", "Lopez", "Novak", "Mehta", "Fischer", "Okafor", "Chen", "Rossi", "Murphy", "Larsen", "Grant",
+            "Silva", "Park", "Dubois", "Hughes", "Santos", "Ito", "Walsh", "Keller", "Brennan"]
 
 
 def make_prompt_body(kind: str, rng: random.Random) -> str:
@@ -80,20 +92,24 @@ def make_prompt_body(kind: str, rng: random.Random) -> str:
             "Each line is one to three sentences. Include one small problem, a specific detail such as a time or an "
             "amount, and a clear next step. The speakers alternate. Give a short title.")
     if kind == "talk":
-        who = rng.choice(["woman", "man"])
         return RULES + (
-            f"Write {rng.choice(MONOLOGUES)} connected with {ind} and {topic}. One {who} speaks the whole time. "
+            f"Write {rng.choice(MONOLOGUES)} connected with {ind} and {topic}. "
             "Write about one hundred and seventy words, split into five to seven lines. Give a short title.")
-    who = rng.choice(["woman", "man"])
     return RULES + (
-        f"Write part of an introductory university lecture on {rng.choice(LECTURES)}. One {who}, a professor, speaks. "
+        f"Write part of an introductory university lecture on {rng.choice(LECTURES)}. The professor is speaking to the class. "
         "Explain the idea clearly, give one everyday example from an invented business, and end with a one-sentence "
         "summary. State only well-established textbook ideas; give no statistics, studies or real names. "
         "Write about three hundred words, split into eight to ten lines. Give a short title.")
 
 
 def make_prompt(kind: str, rng: random.Random) -> str:
-    return make_prompt_body(kind, rng) + FORMAT
+    w, m = rng.choice(WOMEN_NAMES), rng.choice(MEN_NAMES)
+    f, g = rng.sample(SURNAMES, 2)
+    firm = f"{rng.choice(SURNAMES)} {rng.choice(['and Partners', 'Group', 'Services', 'Supply', 'Associates', 'Works'])}"
+    if kind == "conversation":
+        return make_prompt_body(kind, rng) + f" The woman is {w} {f}, the man is {m} {g}, and the company is {firm}." + FORMAT
+    return make_prompt_body(kind, rng) + (
+        f" If a company name is needed, use {firm}. If a person is named, use {rng.choice([w, m])} {f}." + FORMAT_SOLO)
 
 
 def ask(prompt: str, seed: int) -> dict:
@@ -120,8 +136,8 @@ def parse(text: str) -> dict:
             title = m[1].strip(" \"'")
         elif m := re.match(r"(w|m|woman|man)\s*:\s*(.+)", t, re.I):
             lines.append({"speaker": "woman" if m[1].lower().startswith("w") else "man", "text": m[2]})
-        elif lines:
-            lines.append({"speaker": lines[-1]["speaker"], "text": t})
+        elif title:
+            lines.append({"speaker": lines[-1]["speaker"] if lines else "", "text": t})
     if not title or not lines:
         raise ValueError("形式が違う: " + repr(text[:120]))
     return {"title": title, "lines": lines}
@@ -151,9 +167,14 @@ def segment(kind: str, rng: random.Random) -> dict:
             seg = ask(make_prompt(kind, rng), rng.randrange(2**31))
             seg = {"title": clean(seg["title"]),
                    "lines": [{"speaker": x["speaker"], "text": clean(x["text"])} for x in seg["lines"] if clean(x["text"])]}
-            if kind != "conversation" and seg["lines"]:
+            if kind != "conversation":
+                if {x["speaker"] for x in seg["lines"]} != {""}:
+                    raise ValueError("一人の話に相手役が入った")
+                who = rng.choice(["woman", "man"])
                 for x in seg["lines"]:
-                    x["speaker"] = seg["lines"][0]["speaker"]
+                    x["speaker"] = who
+            elif "" in {x["speaker"] for x in seg["lines"]}:
+                raise ValueError("話者のない行がある")
             if valid(seg, kind):
                 return seg
             print("作り直し: 条件に合わない英文:", json.dumps(seg, ensure_ascii=False)[:1500], flush=True)
@@ -208,7 +229,7 @@ def main() -> None:
         name = f"{a.batch:05d}-{no:02d}"
         save_mp3(np.concatenate(wavs), out / f"{name}.mp3")
         (out / f"{name}.json").write_text(json.dumps(
-            {"id": name, "kind": kind, "label": LABEL[kind], "sec": round(total), "segments": segs},
+            {"id": name, "v": 2, "kind": kind, "label": LABEL[kind], "sec": round(total), "segments": segs},
             ensure_ascii=False), encoding="utf-8")
 
 
