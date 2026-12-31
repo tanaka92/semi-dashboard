@@ -57,7 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          command -v ffmpeg || pip install -q imageio-ffmpeg   # apt は数分かかることがあるので使わない
           python english/publish.py site site
 
       - uses: actions/upload-pages-artifact@v3

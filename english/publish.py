@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-import datetime as dt, json, subprocess, sys
+import datetime as dt, json, shutil, subprocess, sys
 from pathlib import Path
 
 TAG = "english-audio"
@@ -63,13 +63,20 @@ def feed(items: list[dict], now: dt.datetime) -> list[dict]:
     return out
 
 
+def ffmpeg_path() -> str:
+    if found := shutil.which("ffmpeg"):
+        return found
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
+
+
 def encode_for_alexa(items: list[dict], out: Path, now: dt.datetime) -> None:
     """Alexaは256kbpsのMP3が必要。容量を抑えるため、フィードに載る分（今と1時間前）だけ変換する。"""
     (out / "alexa").mkdir(exist_ok=True)
     urls = {e["streamUrl"] for h in (0, 1) for e in feed(items, now - dt.timedelta(hours=h))}
     for url in sorted(urls):
         name = url.rsplit("/", 1)[1]
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(out / name),
+        subprocess.run([ffmpeg_path(), "-y", "-loglevel", "error", "-i", str(out / name),
                         "-ar", "44100", "-ac", "1", "-b:a", "256k", str(out / "alexa" / name)], check=True)
 
 
