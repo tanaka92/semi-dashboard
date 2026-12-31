@@ -56,7 +56,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: python english/publish.py site site
+        run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          python english/publish.py site site
 
       - uses: actions/upload-pages-artifact@v3
         with:
